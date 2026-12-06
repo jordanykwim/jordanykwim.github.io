@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>One Month With You</title>
+	<link rel="icon" href="favicon.ico" type="image/x-icon">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+	<style>
+		* { box-sizing: border-box; }
+		body {
+			min-height: 100vh; margin: 0; padding: 28px 18px; display: grid; place-items: center;
+			overflow-x: hidden; color: #773950;
+			background: radial-gradient(circle at 50% 35%, #fffafd 0, #fff0f5 52%, #ffdfeb 100%);
+			font-family: "Quicksand", sans-serif;
+		}
+		main { width: min(100%, 560px); text-align: center; }
+		h1, .subtitle, .letter-content { font-family: "Dancing Script", cursive; }
+		h1 { margin: 0; color: #a93660; font-size: clamp(2.8rem, 10vw, 4.5rem); font-weight: 600; }
+		.subtitle { margin: 8px 0 34px; color: #b35b78; font-size: clamp(1.4rem, 5vw, 1.9rem); }
+		.envelope-button {
+			position: relative; display: block; width: min(100%, 370px); height: 255px; margin: 0 auto;
+			padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+			perspective: 1000px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+		}
+		.envelope-button:focus-visible { outline: 3px solid #d94f7b; outline-offset: 8px; }
+		.envelope {
+			position: absolute; inset: 36px 0 0; overflow: visible; border-radius: 8px;
+			background: #f7a9c1; box-shadow: 0 18px 36px #a9366030, 0 5px 12px #a936601c;
+		}
+		.front {
+			position: absolute; z-index: 3; inset: 0; overflow: hidden; border-radius: 8px;
+			background: linear-gradient(145deg, #f8b7cb, #ed8eae);
+			clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+		}
+		.front::before, .front::after { position: absolute; inset: 0; content: ""; }
+		.front::before { background: #f3a2bc; clip-path: polygon(0 0, 50% 57%, 0 100%); }
+		.front::after { background: #f5abc2; clip-path: polygon(100% 0, 50% 57%, 100% 100%); }
+		.flap {
+			position: absolute; z-index: 4; inset: 0 0 auto; height: 58%;
+			background: linear-gradient(150deg, #f9bfd0, #ee9ab4); clip-path: polygon(0 0, 100% 0, 50% 100%);
+			transform-origin: top center; backface-visibility: hidden;
+			transition: transform 780ms cubic-bezier(.22,1,.36,1), z-index 0s 390ms;
+			will-change: transform;
+		}
+		.seal {
+			position: absolute; z-index: 5; top: 53%; left: 50%; display: grid; width: 43px; height: 43px;
+			place-items: center; border: 2px solid #ffffff99; border-radius: 50%; background: #d9577d;
+			color: white; font-size: 1.25rem; transform: translate(-50%, -50%); transition: opacity 250ms ease;
+		}
+		.envelope-button.is-open .flap {
+			z-index: 0; transform: rotateX(180deg);
+			transition: transform 780ms cubic-bezier(.22,1,.36,1), z-index 0s;
+		}
+		.envelope-button.is-open .seal { opacity: 0; }
+		.letter-page {
+			position: fixed; inset: 0; width: 100%; max-width: none; height: 100vh; height: 100dvh;
+			max-height: none; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto;
+			overscroll-behavior: contain; -webkit-overflow-scrolling: touch; border: 0;
+			background: radial-gradient(circle at 50% 20%, #fffafd 0, #fff0f5 58%, #ffdfeb 100%);
+			color: #764458; opacity: 0; pointer-events: none;
+			transform: translateY(12px) scale(.995);
+			transition: opacity 380ms ease, transform 520ms cubic-bezier(.22,1,.36,1);
+		}
+		.letter-page.is-visible { opacity: 1; pointer-events: auto; transform: none; }
+		.letter-page::backdrop { background: transparent; transition: background-color 380ms ease; }
+		.letter-page.is-visible::backdrop { background: #58263b99; }
+		.letter-content {
+			width: min(100%, 760px); min-height: 100%; margin: 0 auto;
+			padding: calc(76px + env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+				calc(40px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+		}
+		.letter-content h2 { margin: 0 0 24px; color: #a93660; font-size: clamp(2.2rem, 8vw, 3.4rem); font-weight: 600; }
+		.letter-content p { margin: 0 0 18px; font-size: clamp(1.4rem, 4vw, 1.8rem); line-height: 1.55; }
+		.letter-content .signoff { margin-top: 32px; color: #d94f7b; text-align: right; font-size: 1.8rem; }
+		.close-letter {
+			position: fixed; z-index: 1; top: calc(12px + env(safe-area-inset-top));
+			right: calc(12px + env(safe-area-inset-right)); display: grid; width: 44px; height: 44px;
+			place-items: center; border: 1px solid #d98aa3; border-radius: 50%; background: #fffaf7;
+			color: #a93660; font: inherit; font-size: 1.5rem; cursor: pointer;
+			touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+		}
+		.close-letter:focus-visible { outline: 3px solid #d94f7b; outline-offset: 3px; }
+		.decoration { position: fixed; z-index: -1; color: #e887a6; opacity: .48; animation: float 5s ease-in-out infinite; pointer-events: none; }
+		.one { top: 16%; left: 12%; font-size: 2rem; }
+		.two { top: 26%; right: 13%; font-size: 1.5rem; animation-delay: -2s; }
+		.three { bottom: 15%; left: 18%; font-size: 1.4rem; animation-delay: -3s; }
+		.four { right: 19%; bottom: 12%; font-size: 2rem; animation-delay: -1s; }
+		@keyframes float { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-12px) rotate(8deg); } }
+		@media (max-width: 420px) { .envelope-button { height: 235px; } }
+		@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+	</style>
+</head>
+<body>
+	<span class="decoration one" aria-hidden="true">♡</span>
+	<span class="decoration two" aria-hidden="true">✦</span>
+	<span class="decoration three" aria-hidden="true">♡</span>
+	<span class="decoration four" aria-hidden="true">✦</span>
+	<main>
+		<h1>One Month With You</h1>
+		<p class="subtitle">A little note for my favorite person, Rish</p>
+		<button class="envelope-button" type="button" aria-label="Open your anniversary letter" aria-expanded="false">
+			<span class="envelope" aria-hidden="true">
+				<span class="front"></span><span class="flap"></span><span class="seal">♥</span>
+			</span>
+		</button>
+	</main>
+	<dialog class="letter-page" aria-labelledby="letter-title">
+		<button class="close-letter" type="button" aria-label="Close your anniversary letter">×</button>
+		<article class="letter-content">
+			<h2 id="letter-title">Happy One Month Anniversary, Rish! ♡</h2>
+			<p>Dear Rish,</p>
+			<p>Happy one month of being together! You mean the world to me, and I can't wait to see what the future holds for us. We've now been together for a month, and honestly, this just feels so unreal. No amount of words will ever be enough to express how much you mean to me. Even if the world were to end today, I would still want to spend every moment with you. All the times we've shared together have made my heart full of joy. No amount of money could buy the happiness you bring into my life. I love you more than anything in this world. The deep talks we have and the vulnerable moments we share are something truly special. I know deep talks are really difficult for us, and it feels like the end of the world for a moment, but they truly strengthen our connection. We often call each other names that we know we love. Deep inside, we both know we just want a cute little family where we can enjoy life together. I really love you so much, and I had already planned this long ago, my love. It's really obvious that you are all I need. All the household problems we've faced hold nearly no importance in our lives, and we know we need to work through them together. You are my everything, and I can't wait to spend the rest of my life with you. I love you so much, my love. I hope we can continue to grow together and make each other happy for many more months and years to come. You are my everything, and I can't wait to see what the future holds for us. I love you more than anything in this world, Rish. Happy one month anniversary, my love! Here's to many more months and years of happiness together. You're the best woman in the whole world, and no girl could ever compare to you. You're never getting replaced! Well, baby, I'm not going to write anything too personal because I want this to be just for you, and we can have our personal talks on the phone or by text. Since this is the web, let's keep personal talks away from this. I've been happy again, and I'm trying to be better for you and doing my best to be the man you deserve. I want to be the man who keeps you happy forever. Remember, I put in a lot of effort and time into this just to show you how much you mean to me and put a smile on your face. But just remember, baby, I'm in love with you, and I hope we get married someday, happily! This is just the beginning, and I'm going to do even better things than this when we get everything we need in life, baby! I really love you so so much, and I can't wait to spend my entire life with you, sweetheart! Palangga taka, baby!</p>
+			<p class="signoff">With all my love, Kabir♡</p>
+		</article>
+	</dialog>
+	<script>
+		const envelopeButton = document.querySelector(".envelope-button");
+		const letterPage = document.querySelector(".letter-page");
+		const closeLetterButton = document.querySelector(".close-letter");
+		let openTimer;
+		let closeTimer;
+
+		envelopeButton.addEventListener("click", () => {
+			if (envelopeButton.classList.contains("is-open")) {
+				window.clearTimeout(openTimer);
+				if (letterPage.open) closeLetter();
+				else resetEnvelope();
+				return;
+			}
+
+			envelopeButton.classList.add("is-open");
+			envelopeButton.setAttribute("aria-expanded", "true");
+			envelopeButton.setAttribute("aria-label", "Close your anniversary letter");
+			openTimer = window.setTimeout(() => {
+				if (!envelopeButton.classList.contains("is-open")) return;
+				letterPage.showModal();
+				window.requestAnimationFrame(() => letterPage.classList.add("is-visible"));
+				closeLetterButton.focus();
+			}, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 820);
+		});
+
+		closeLetterButton.addEventListener("click", closeLetter);
+		letterPage.addEventListener("cancel", event => {
+			event.preventDefault();
+			closeLetter();
+		});
+		letterPage.addEventListener("close", resetEnvelope);
+
+		function closeLetter() {
+			if (!letterPage.open || letterPage.classList.contains("is-closing")) return;
+			letterPage.classList.add("is-closing");
+			letterPage.classList.remove("is-visible");
+			closeTimer = window.setTimeout(
+				() => letterPage.close(),
+				window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 400
+			);
+		}
+
+		function resetEnvelope() {
+			window.clearTimeout(closeTimer);
+			letterPage.classList.remove("is-visible", "is-closing");
+			envelopeButton.classList.remove("is-open");
+			envelopeButton.setAttribute("aria-expanded", "false");
+			envelopeButton.setAttribute("aria-label", "Open your anniversary letter");
+			envelopeButton.focus();
+		}
+	</script>
+</body>
+</html>
